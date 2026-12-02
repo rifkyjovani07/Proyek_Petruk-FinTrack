@@ -1,10 +1,11 @@
 
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for, flash
 from models import Transaksi
 from storage import baca_transaksi, tambah_transaksi, simpan_semua
-from datetime import date
+from algoritma import linear_search, bubble_sort
 
 app = Flask(__name__)
+app.secret_key = "fintrack_secret"
 
 
 @app.route("/")
@@ -48,14 +49,42 @@ def dashboard():
 @app.route("/transaksi")
 def halaman_transaksi():
     """
-    Menampilkan seluruh data transaksi.
+    Menampilkan, mencari, dan mengurutkan transaksi.
     """
 
     transaksi = baca_transaksi()
 
+    kata_kunci = request.args.get("cari", "").strip()
+    berdasarkan = request.args.get("berdasarkan", "tanggal")
+    arah = request.args.get("arah", "turun")
+
+    if kata_kunci:
+        transaksi = linear_search(
+            transaksi,
+            kata_kunci,
+            "keterangan",
+            "kategori"
+        )
+
+    if berdasarkan not in ["tanggal", "jumlah"]:
+        berdasarkan = "tanggal"
+
+    if arah not in ["naik", "turun"]:
+        arah = "turun"
+
+    transaksi = bubble_sort(
+        transaksi,
+        berdasarkan,
+        arah=arah
+    )
+
     return render_template(
         "transaksi.html",
-        transaksi=transaksi
+        transaksi=transaksi,
+        data_edit=None,
+        kata_kunci=kata_kunci,
+        berdasarkan=berdasarkan,
+        arah=arah
     )
 
 
@@ -74,18 +103,40 @@ def tambah():
     jumlah = request.form.get("jumlah", "")
 
     if not tanggal or not keterangan or not kategori:
-        return "Semua data harus diisi.", 400
+        flash("Semua data harus diisi!", "error")
+        return redirect(url_for("halaman_transaksi"))
 
     if jenis not in ["Pemasukan", "Pengeluaran"]:
-        return "Jenis transaksi tidak valid.", 400
+        flash("Jenis transaksi tidak valid!", "error")
+        return redirect(url_for("halaman_transaksi"))
 
     try:
         jumlah = int(jumlah)
     except ValueError:
-        return "Jumlah harus berupa angka.", 400
+        flash("Jumlah harus berupa angka!", "error")
+        return redirect(url_for("halaman_transaksi"))
 
     if jumlah <= 0:
-        return "Jumlah harus lebih dari nol.", 400
+        flash("Jumlah harus lebih dari nol!", "error")
+        return redirect(url_for("halaman_transaksi"))
+
+    total_pemasukan = sum(
+        int(item["jumlah"])
+        for item in transaksi
+        if item["jenis"] == "Pemasukan"
+    )
+
+    total_pengeluaran = sum(
+        int(item["jumlah"])
+        for item in transaksi
+        if item["jenis"] == "Pengeluaran"
+    )
+
+    saldo = total_pemasukan - total_pengeluaran
+
+    if jenis == "Pengeluaran" and jumlah > saldo:
+        flash("Saldo tidak mencukupi!", "error")
+        return redirect(url_for("halaman_transaksi"))
 
     id_baru = max(
         [int(item["id"]) for item in transaksi],
@@ -103,6 +154,7 @@ def tambah():
 
     tambah_transaksi(data.ke_dictionary())
 
+    flash("Transaksi berhasil ditambahkan!", "success")
     return redirect(url_for("halaman_transaksi"))
 
 
@@ -119,26 +171,60 @@ def edit_transaksi(id_transaksi):
         for item in transaksi:
             if item["id"] == id_transaksi:
 
-                item["tanggal"] = request.form["tanggal"]
-                item["keterangan"] = request.form["keterangan"].strip()
-                item["kategori"] = request.form["kategori"].strip()
-                item["jenis"] = request.form["jenis"]
+                tanggal = request.form.get("tanggal", "")
+                keterangan = request.form.get("keterangan", "").strip()
+                kategori = request.form.get("kategori", "").strip()
+                jenis = request.form.get("jenis", "")
+
+                if not tanggal or not keterangan or not kategori:
+                    flash("Semua data harus diisi!", "error")
+                    return redirect(
+                        url_for("edit_transaksi", id_transaksi=id_transaksi)
+                    )
+
+                if jenis not in ["Pemasukan", "Pengeluaran"]:
+                    flash("Jenis transaksi tidak valid!", "error")
+                    return redirect(
+                        url_for("edit_transaksi", id_transaksi=id_transaksi)
+                    )
 
                 try:
-                    jumlah = int(request.form["jumlah"])
+                    jumlah = int(request.form.get("jumlah", ""))
                 except ValueError:
-                    return "Jumlah harus berupa angka.", 400
+                    flash("Jumlah harus berupa angka!", "error")
+                    return redirect(
+                        url_for("edit_transaksi", id_transaksi=id_transaksi)
+                    )
 
                 if jumlah <= 0:
-                    return "Jumlah harus lebih dari nol.", 400
+                    flash("Jumlah harus lebih dari nol!", "error")
+                    return redirect(
+                        url_for("edit_transaksi", id_transaksi=id_transaksi)
+                    )
 
+                saldo = sum(
+                    int(data["jumlah"])
+                    if data["jenis"] == "Pemasukan"
+                    else -int(data["jumlah"])
+                    for data in transaksi
+                    if data["id"] != id_transaksi
+                )
+
+                if jenis == "Pengeluaran" and jumlah > saldo:
+                    flash("Saldo tidak mencukupi!", "error")
+                    return redirect(
+                        url_for("edit_transaksi", id_transaksi=id_transaksi)
+                    )
+
+                item["tanggal"] = tanggal
+                item["keterangan"] = keterangan
+                item["kategori"] = kategori
+                item["jenis"] = jenis
                 item["jumlah"] = jumlah
-
-                if item["jenis"] not in ["Pemasukan", "Pengeluaran"]:
-                    return "Jenis transaksi tidak valid.", 400
 
                 simpan_semua(transaksi)
 
+                flash("Transaksi berhasil diperbarui!", "success")
                 return redirect(url_for("halaman_transaksi"))
 
         return "Transaksi tidak ditemukan.", 404
@@ -156,7 +242,10 @@ def edit_transaksi(id_transaksi):
     return render_template(
         "transaksi.html",
         transaksi=transaksi,
-        data_edit=data
+        data_edit=data,
+        kata_kunci="",
+        berdasarkan="tanggal",
+        arah="turun"
     )
 
 
@@ -175,6 +264,7 @@ def hapus_transaksi(id_transaksi):
 
     simpan_semua(transaksi_baru)
 
+    flash("Transaksi berhasil dihapus!", "success")
     return redirect(url_for("halaman_transaksi"))
 
 

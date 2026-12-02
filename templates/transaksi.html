@@ -14,7 +14,18 @@
 
     <div class="halaman-transaksi">
 
-        <h2>Daftar Transaksi</h2>
+        {% with pesan = get_flashed_messages(with_categories=true) %}
+            {% for kategori, isi in pesan %}
+                <div class="pesan-{{ kategori }}">
+                    {{ isi }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <div class="navigasi-transaksi">
+            <a href="{{ url_for('dashboard') }}">← Kembali ke Dashboard</a>
+            <h2>Daftar Transaksi</h2>
+        </div>
 
         <div class="form-transaksi">
 
@@ -71,6 +82,49 @@
 
         <h3>Riwayat Transaksi</h3>
 
+        <div class="pencarian-transaksi">
+
+            <form action="{{ url_for('halaman_transaksi') }}" method="GET">
+
+                <input
+                    type="text"
+                    name="cari"
+                    placeholder="Cari keterangan atau kategori"
+                    value="{{ kata_kunci }}"
+                >
+
+                <select name="berdasarkan">
+                    <option value="tanggal"
+                        {% if berdasarkan == "tanggal" %}selected{% endif %}>
+                        Urutkan berdasarkan tanggal
+                    </option>
+
+                    <option value="jumlah"
+                        {% if berdasarkan == "jumlah" %}selected{% endif %}>
+                        Urutkan berdasarkan jumlah
+                    </option>
+                </select>
+
+                <select name="arah">
+                    <option value="turun"
+                        {% if arah == "turun" %}selected{% endif %}>
+                        Terbesar / Terbaru
+                    </option>
+
+                    <option value="naik"
+                        {% if arah == "naik" %}selected{% endif %}>
+                        Terkecil / Terlama
+                    </option>
+                </select>
+
+                <button type="submit">Cari dan Urutkan</button>
+
+                <a href="{{ url_for('halaman_transaksi') }}">Reset</a>
+
+            </form>
+
+        </div>
+
         <table class="tabel-transaksi">
             <thead>
                 <tr>
@@ -122,7 +176,11 @@
                 {% else %}
                 <tr>
                     <td colspan="6" class="data-kosong">
-                        Belum ada transaksi.
+                        {% if kata_kunci %}
+                            Transaksi tidak ditemukan.
+                        {% else %}
+                            Belum ada transaksi.
+                        {% endif %}
                     </td>
                 </tr>
                 {% endfor %}
