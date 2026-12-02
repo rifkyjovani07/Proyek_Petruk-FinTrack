@@ -4,7 +4,6 @@
 <head>
     <meta charset="UTF-8">
     <title>FinTrack - Dashboard</title>
-
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
@@ -17,9 +16,9 @@
                 <p>Kelola keuanganmu dengan lebih mudah.</p>
             </div>
 
-            <div class="label-dashboard">
-                Dashboard Keuangan
-            </div>
+            <a href="{{ url_for('halaman_transaksi') }}" class="label-dashboard">
+                Kelola Transaksi
+            </a>
         </header>
 
         <main>
@@ -55,20 +54,24 @@
                         <span>Pemasukan</span>
 
                         <div class="area-bar">
-                            <div class="bar pemasukan"></div>
+                            <div class="bar pemasukan"
+                                 style="width: {{ lebar_pemasukan }}%">
+                            </div>
                         </div>
 
-                        <strong>Rp 500.000</strong>
+                        <strong>Rp {{ "{:,.0f}".format(total_pemasukan) }}</strong>
                     </div>
 
                     <div class="baris-grafik">
                         <span>Pengeluaran</span>
 
                         <div class="area-bar">
-                            <div class="bar pengeluaran"></div>
+                            <div class="bar pengeluaran"
+                                 style="width: {{ lebar_pengeluaran }}%">
+                            </div>
                         </div>
 
-                        <strong>Rp 90.000</strong>
+                        <strong>Rp {{ "{:,.0f}".format(total_pengeluaran) }}</strong>
                     </div>
 
                 </div>
@@ -80,7 +83,7 @@
                 <h2>Transaksi Terbaru</h2>
 
                 <p class="jumlah-transaksi">
-                    {{ transaksi|length }} transaksi
+                    {{ transaksi|length }} transaksi ditampilkan
                 </p>
 
                 <table>
@@ -109,9 +112,7 @@
                                 {% endif %}
                             </td>
 
-                            <td>
-                                Rp {{ "{:,.0f}".format(item.jumlah) }}
-                            </td>
+                            <td>Rp {{ "{:,.0f}".format(item.jumlah) }}</td>
                         </tr>
                         {% else %}
                         <tr>
