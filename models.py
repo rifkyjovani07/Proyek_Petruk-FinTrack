@@ -1,6 +1,6 @@
 class Transaksi:
     """
-    Class untuk menyimpan informasi transaksi keuangan.
+    Class untuk menyimpan informasi satu transaksi.
     """
 
     def __init__(self, id_transaksi, tanggal, keterangan,
@@ -14,9 +14,7 @@ class Transaksi:
         self.jumlah = jumlah
 
     def ke_dictionary(self):
-        """
-        Mengubah objek transaksi menjadi dictionary.
-        """
+        """Mengubah objek transaksi menjadi dictionary."""
 
         return {
             "id": self.id_transaksi,
@@ -26,3 +24,35 @@ class Transaksi:
             "jenis": self.jenis,
             "jumlah": self.jumlah
         }
+
+
+class ManajemenTransaksi:
+    """
+    Class untuk mengelola kumpulan transaksi.
+    """
+
+    def __init__(self, daftar_transaksi):
+        self.daftar_transaksi = daftar_transaksi
+
+    def hitung_pemasukan(self):
+        """Menghitung seluruh pemasukan."""
+
+        return sum(
+            int(item["jumlah"])
+            for item in self.daftar_transaksi
+            if item["jenis"] == "Pemasukan"
+        )
+
+    def hitung_pengeluaran(self):
+        """Menghitung seluruh pengeluaran."""
+
+        return sum(
+            int(item["jumlah"])
+            for item in self.daftar_transaksi
+            if item["jenis"] == "Pengeluaran"
+        )
+
+    def hitung_saldo(self):
+        """Menghitung saldo akhir."""
+
+        return self.hitung_pemasukan() - self.hitung_pengeluaran()

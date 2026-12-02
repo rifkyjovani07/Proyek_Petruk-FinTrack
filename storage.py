@@ -32,22 +32,33 @@ def baca_transaksi():
     siapkan_file()
     transaksi = []
 
-    with open(LOKASI_FILE, "r", newline="", encoding="utf-8-sig") as file:
-        pembaca = csv.DictReader(file)
+    try:
+        with open(LOKASI_FILE, "r", newline="", encoding="utf-8-sig") as file:
+            pembaca = csv.DictReader(file)
 
-        if pembaca.fieldnames is None:
-            return transaksi
+            if pembaca.fieldnames is None:
+                return transaksi
 
-        pembaca.fieldnames = [
-            kolom.strip() for kolom in pembaca.fieldnames
-        ]
+            pembaca.fieldnames = [
+                kolom.strip() for kolom in pembaca.fieldnames
+            ]
 
-        if pembaca.fieldnames != KOLOM:
-            raise ValueError("Header CSV tidak sesuai.")
+            if pembaca.fieldnames != KOLOM:
+                raise ValueError("Header CSV tidak sesuai.")
 
-        for baris in pembaca:
-            baris["jumlah"] = int(baris["jumlah"])
-            transaksi.append(baris)
+            for baris in pembaca:
+                if None in baris or any(baris[kolom] is None for kolom in KOLOM):
+                    raise ValueError("Format data CSV tidak valid.")
+
+                try:
+                    baris["jumlah"] = int(baris["jumlah"])
+                except ValueError:
+                    raise ValueError("Jumlah transaksi dalam CSV harus berupa angka.")
+
+                transaksi.append(baris)
+
+    except OSError as error:
+        raise OSError("File transaksi gagal dibaca.") from error
 
     return transaksi
 
@@ -66,7 +77,11 @@ def simpan_semua(transaksi):
 
     siapkan_file()
 
-    with open(LOKASI_FILE, "w", newline="", encoding="utf-8") as file:
-        penulis = csv.DictWriter(file, fieldnames=KOLOM)
-        penulis.writeheader()
-        penulis.writerows(transaksi)
+    try:
+        with open(LOKASI_FILE, "w", newline="", encoding="utf-8") as file:
+            penulis = csv.DictWriter(file, fieldnames=KOLOM)
+            penulis.writeheader()
+            penulis.writerows(transaksi)
+
+    except OSError as error:
+        raise OSError("File transaksi gagal disimpan.") from error
