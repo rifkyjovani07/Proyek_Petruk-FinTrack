@@ -3,86 +3,135 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>FinTrack | Dashboard</title>
+    <title>FinTrack - Dashboard</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          rel="stylesheet">
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
 
-<div class="container py-4">
+    <div class="container">
 
-    <h2 class="fw-bold">FinTrack</h2>
-    <p class="text-muted">Pengelolaan Keuangan Pribadi</p>
-
-    <div class="row g-3 my-3">
-
-        <div class="col-md-4">
-            <div class="card p-3">
-                <p>Total Pemasukan</p>
-                <h4 class="text-success">
-                    Rp {{ "{:,.0f}".format(pemasukan) }}
-                </h4>
+        <header>
+            <div>
+                <h1>FinTrack</h1>
+                <p>Kelola keuanganmu dengan lebih mudah.</p>
             </div>
-        </div>
 
-        <div class="col-md-4">
-            <div class="card p-3">
-                <p>Total Pengeluaran</p>
-                <h4 class="text-danger">
-                    Rp {{ "{:,.0f}".format(pengeluaran) }}
-                </h4>
+            <div class="label-dashboard">
+                Dashboard Keuangan
             </div>
-        </div>
+        </header>
 
-        <div class="col-md-4">
-            <div class="card p-3">
-                <p>Saldo Saat Ini</p>
-                <h4 class="text-primary">
-                    Rp {{ "{:,.0f}".format(saldo) }}
-                </h4>
-            </div>
-        </div>
+        <main>
+
+            <h2 class="judul">Ringkasan Keuangan</h2>
+
+            <section class="ringkasan">
+
+                <div class="kartu kartu-pemasukan">
+                    <p>Total Pemasukan</p>
+                    <h2>Rp {{ "{:,.0f}".format(total_pemasukan) }}</h2>
+                </div>
+
+                <div class="kartu kartu-pengeluaran">
+                    <p>Total Pengeluaran</p>
+                    <h2>Rp {{ "{:,.0f}".format(total_pengeluaran) }}</h2>
+                </div>
+
+                <div class="kartu kartu-saldo">
+                    <p>Saldo Saat Ini</p>
+                    <h2>Rp {{ "{:,.0f}".format(saldo) }}</h2>
+                </div>
+
+            </section>
+
+            <section class="bagian-grafik">
+
+                <h2>Perbandingan Keuangan</h2>
+
+                <div class="grafik">
+
+                    <div class="baris-grafik">
+                        <span>Pemasukan</span>
+
+                        <div class="area-bar">
+                            <div class="bar pemasukan"></div>
+                        </div>
+
+                        <strong>Rp 500.000</strong>
+                    </div>
+
+                    <div class="baris-grafik">
+                        <span>Pengeluaran</span>
+
+                        <div class="area-bar">
+                            <div class="bar pengeluaran"></div>
+                        </div>
+
+                        <strong>Rp 90.000</strong>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <section class="bagian-transaksi">
+
+                <h2>Transaksi Terbaru</h2>
+
+                <p class="jumlah-transaksi">
+                    {{ transaksi|length }} transaksi
+                </p>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Keterangan</th>
+                            <th>Kategori</th>
+                            <th>Jenis</th>
+                            <th>Jumlah</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in transaksi %}
+                        <tr>
+                            <td>{{ item.tanggal }}</td>
+                            <td>{{ item.keterangan }}</td>
+                            <td>{{ item.kategori }}</td>
+
+                            <td>
+                                {% if item.jenis == "Pemasukan" %}
+                                    <span class="label-masuk">Pemasukan</span>
+                                {% else %}
+                                    <span class="label-keluar">Pengeluaran</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                Rp {{ "{:,.0f}".format(item.jumlah) }}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="kosong">
+                                Belum ada transaksi.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+            </section>
+
+        </main>
+
+        <footer>
+            FinTrack &copy; 2026 - Aplikasi Pengelolaan Keuangan Pribadi
+        </footer>
 
     </div>
-
-    <div class="card p-4 mt-4">
-
-        <h5 class="fw-bold mb-3">Riwayat Transaksi</h5>
-
-        <div class="table-responsive">
-            <table class="table table-striped">
-                <thead>
-                    <tr>
-                        <th>Tanggal</th>
-                        <th>Keterangan</th>
-                        <th>Kategori</th>
-                        <th>Jenis</th>
-                        <th>Nominal</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    {% for data in transaksi %}
-                    <tr>
-                        <td>{{ data.tanggal }}</td>
-                        <td>{{ data.keterangan }}</td>
-                        <td>{{ data.kategori }}</td>
-                        <td>{{ data.jenis }}</td>
-                        <td>Rp {{ "{:,.0f}".format(data.nominal) }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-
-    </div>
-
-</div>
 
 </body>
 </html>
