@@ -1,193 +1,140 @@
-
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Transaksi | FinTrack</title>
-
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-
 <body>
 
-    <div class="halaman-transaksi">
+<div class="halaman-transaksi">
 
-        {% with pesan = get_flashed_messages(with_categories=true) %}
-            {% for kategori, isi in pesan %}
-                <div class="pesan-{{ kategori }}">
-                    {{ isi }}
-                </div>
-            {% endfor %}
-        {% endwith %}
+    {% with pesan = get_flashed_messages(with_categories=true) %}
+        {% for kategori, isi in pesan %}
+            <div class="pesan-{{ kategori }}">{{ isi }}</div>
+        {% endfor %}
+    {% endwith %}
 
-        <div class="navigasi-transaksi">
-            <a href="{{ url_for('dashboard') }}">← Kembali ke Dashboard</a>
-            <h2>Daftar Transaksi</h2>
-        </div>
-
-        <div class="form-transaksi">
-
-            <h3>
-                {{ "Edit Transaksi" if data_edit else "Tambah Transaksi" }}
-            </h3>
-
-            <form
-                action="{{ url_for('edit_transaksi', id_transaksi=data_edit.id) if data_edit else url_for('tambah') }}"
-                method="POST">
-
-                <input type="date" name="tanggal"
-                       value="{{ data_edit.tanggal if data_edit else '' }}" required>
-
-                <input type="text" name="keterangan"
-                       placeholder="Keterangan"
-                       value="{{ data_edit.keterangan if data_edit else '' }}" required>
-
-                <input type="text" name="kategori"
-                       placeholder="Kategori"
-                       value="{{ data_edit.kategori if data_edit else '' }}" required>
-
-                <select name="jenis" required>
-                    <option value="">Pilih Jenis</option>
-
-                    <option value="Pemasukan"
-                        {% if data_edit and data_edit.jenis == "Pemasukan" %}selected{% endif %}>
-                        Pemasukan
-                    </option>
-
-                    <option value="Pengeluaran"
-                        {% if data_edit and data_edit.jenis == "Pengeluaran" %}selected{% endif %}>
-                        Pengeluaran
-                    </option>
-                </select>
-
-                <input type="number" name="jumlah"
-                       placeholder="Jumlah" min="1"
-                       value="{{ data_edit.jumlah if data_edit else '' }}" required>
-
-                <button type="submit" class="tombol-simpan">
-                    {{ "Simpan Perubahan" if data_edit else "Tambah Transaksi" }}
-                </button>
-
-                {% if data_edit %}
-                    <a href="{{ url_for('halaman_transaksi') }}" class="tombol-batal">
-                        Batal
-                    </a>
-                {% endif %}
-
-            </form>
-
-        </div>
-
-        <h3>Riwayat Transaksi</h3>
-
-        <div class="pencarian-transaksi">
-
-            <form action="{{ url_for('halaman_transaksi') }}" method="GET">
-
-                <input
-                    type="text"
-                    name="cari"
-                    placeholder="Cari keterangan atau kategori"
-                    value="{{ kata_kunci }}"
-                >
-
-                <select name="berdasarkan">
-                    <option value="tanggal"
-                        {% if berdasarkan == "tanggal" %}selected{% endif %}>
-                        Urutkan berdasarkan tanggal
-                    </option>
-
-                    <option value="jumlah"
-                        {% if berdasarkan == "jumlah" %}selected{% endif %}>
-                        Urutkan berdasarkan jumlah
-                    </option>
-                </select>
-
-                <select name="arah">
-                    <option value="turun"
-                        {% if arah == "turun" %}selected{% endif %}>
-                        Terbesar / Terbaru
-                    </option>
-
-                    <option value="naik"
-                        {% if arah == "naik" %}selected{% endif %}>
-                        Terkecil / Terlama
-                    </option>
-                </select>
-
-                <button type="submit">Cari dan Urutkan</button>
-
-                <a href="{{ url_for('halaman_transaksi') }}">Reset</a>
-
-            </form>
-
-        </div>
-
-        <table class="tabel-transaksi">
-            <thead>
-                <tr>
-                    <th>Tanggal</th>
-                    <th>Keterangan</th>
-                    <th>Kategori</th>
-                    <th>Jenis</th>
-                    <th>Jumlah</th>
-                    <th>Aksi</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                {% for item in transaksi %}
-                <tr>
-                    <td>{{ item.tanggal }}</td>
-                    <td>{{ item.keterangan }}</td>
-                    <td>{{ item.kategori }}</td>
-
-                    <td>
-                        {% if item.jenis == "Pemasukan" %}
-                            <span class="label-pemasukan">Pemasukan</span>
-                        {% else %}
-                            <span class="label-pengeluaran">Pengeluaran</span>
-                        {% endif %}
-                    </td>
-
-                    <td>
-                        Rp {{ "{:,.0f}".format(item.jumlah).replace(",", ".") }}
-                    </td>
-
-                    <td class="aksi">
-                        <a href="{{ url_for('edit_transaksi', id_transaksi=item.id) }}"
-                           class="tombol-edit">
-                            Edit
-                        </a>
-
-                        <form action="{{ url_for('hapus_transaksi', id_transaksi=item.id) }}"
-                              method="POST" class="form-hapus">
-
-                            <button type="submit" class="tombol-hapus">
-                                Hapus
-                            </button>
-
-                        </form>
-                    </td>
-                </tr>
-
-                {% else %}
-                <tr>
-                    <td colspan="6" class="data-kosong">
-                        {% if kata_kunci %}
-                            Transaksi tidak ditemukan.
-                        {% else %}
-                            Belum ada transaksi.
-                        {% endif %}
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-
+    <div class="navigasi-transaksi">
+        <a href="{{ url_for('dashboard') }}">← Kembali ke Dashboard</a>
+        <h2>Daftar Transaksi</h2>
     </div>
+
+    <section class="form-transaksi">
+        <h3>{{ "Edit Transaksi" if data_edit else "Tambah Transaksi" }}</h3>
+
+        <form action="{{ url_for('edit_transaksi', id_transaksi=data_edit.id) if data_edit else url_for('tambah') }}"
+              method="POST">
+
+            <input type="date" name="tanggal"
+                   value="{{ data_edit.tanggal if data_edit else '' }}" required>
+
+            <input type="text" name="keterangan" placeholder="Keterangan"
+                   value="{{ data_edit.keterangan if data_edit else '' }}" required>
+
+            <input type="text" name="kategori" placeholder="Kategori"
+                   value="{{ data_edit.kategori if data_edit else '' }}" required>
+
+            <select name="jenis" required>
+                <option value="">Pilih Jenis</option>
+                {% for jenis in ["Pemasukan", "Pengeluaran"] %}
+                <option value="{{ jenis }}"
+                    {% if data_edit and data_edit.jenis == jenis %}selected{% endif %}>
+                    {{ jenis }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <input type="number" name="jumlah" placeholder="Jumlah" min="1"
+                   value="{{ data_edit.jumlah if data_edit else '' }}" required>
+
+            <button type="submit" class="tombol-simpan">
+                {{ "Simpan Perubahan" if data_edit else "Tambah Transaksi" }}
+            </button>
+
+            {% if data_edit %}
+                <a href="{{ url_for('halaman_transaksi') }}" class="tombol-batal">Batal</a>
+            {% endif %}
+        </form>
+    </section>
+
+    <h3>Riwayat Transaksi</h3>
+
+    <section class="pencarian-transaksi">
+        <form action="{{ url_for('halaman_transaksi') }}" method="GET">
+
+            <input type="text" name="cari"
+                   placeholder="Cari keterangan atau kategori"
+                   value="{{ kata_kunci }}">
+
+            <select name="berdasarkan">
+                <option value="tanggal" {% if berdasarkan == "tanggal" %}selected{% endif %}>
+                    Berdasarkan tanggal
+                </option>
+                <option value="jumlah" {% if berdasarkan == "jumlah" %}selected{% endif %}>
+                    Berdasarkan jumlah
+                </option>
+            </select>
+
+            <select name="arah">
+                <option value="turun" {% if arah == "turun" %}selected{% endif %}>
+                    Terbesar / Terbaru
+                </option>
+                <option value="naik" {% if arah == "naik" %}selected{% endif %}>
+                    Terkecil / Terlama
+                </option>
+            </select>
+
+            <button type="submit">Cari dan Urutkan</button>
+            <a href="{{ url_for('halaman_transaksi') }}">Reset</a>
+        </form>
+    </section>
+
+    <table class="tabel-transaksi">
+        <thead>
+            <tr>
+                <th>Tanggal</th>
+                <th>Keterangan</th>
+                <th>Kategori</th>
+                <th>Jenis</th>
+                <th>Jumlah</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in transaksi %}
+            <tr>
+                <td>{{ item.tanggal }}</td>
+                <td>{{ item.keterangan }}</td>
+                <td>{{ item.kategori }}</td>
+                <td>
+                    <span class="{{ 'label-masuk' if item.jenis == 'Pemasukan' else 'label-keluar' }}">
+                        {{ item.jenis }}
+                    </span>
+                </td>
+                <td>Rp {{ "{:,.0f}".format(item.jumlah).replace(",", ".") }}</td>
+                <td class="aksi">
+                    <a href="{{ url_for('edit_transaksi', id_transaksi=item.id) }}"
+                       class="tombol-edit">Edit</a>
+
+                    <form action="{{ url_for('hapus_transaksi', id_transaksi=item.id) }}"
+                          method="POST" class="form-hapus">
+                        <button type="submit" class="tombol-hapus">Hapus</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" class="data-kosong">
+                    {{ "Transaksi tidak ditemukan." if kata_kunci else "Belum ada transaksi." }}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
 
 </body>
 </html>

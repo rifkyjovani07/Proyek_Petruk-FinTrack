@@ -1,4 +1,3 @@
-
 * {
     margin: 0;
     padding: 0;
@@ -18,8 +17,6 @@ body {
     margin: 25px auto;
 }
 
-/* HEADER */
-
 header {
     background: #5145cd;
     color: white;
@@ -37,23 +34,20 @@ header p {
 
 .label-dashboard {
     color: white;
-    text-decoration: none;
     background: #4035ad;
     padding: 9px 12px;
     border-radius: 4px;
+    text-decoration: none;
 }
-
-/* RINGKASAN */
 
 .ringkasan {
     display: flex;
     gap: 15px;
-    margin-bottom: 20px;
+    margin: 15px 0 20px;
 }
 
 .kartu,
-.bagian-grafik,
-.bagian-transaksi,
+.bagian,
 .halaman-transaksi {
     background: white;
     padding: 18px;
@@ -70,29 +64,27 @@ header p {
     margin-bottom: 10px;
 }
 
-.kartu-pemasukan h2 {
+.warna-masuk,
+.label-masuk {
     color: #168447;
 }
 
-.kartu-pengeluaran h2 {
+.warna-keluar,
+.label-keluar {
     color: #c62828;
 }
 
-.kartu-saldo h2 {
+.warna-saldo {
     color: #5145cd;
 }
 
-.bagian-grafik,
-.bagian-transaksi {
+.bagian {
     margin-bottom: 20px;
 }
 
-.bagian-grafik h2,
-.bagian-transaksi h2 {
+.bagian h2 {
     margin-bottom: 15px;
 }
-
-/* GRAFIK */
 
 .baris-grafik {
     display: flex;
@@ -115,11 +107,11 @@ header p {
     height: 12px;
 }
 
-.bar.pemasukan {
+.pemasukan {
     background: #168447;
 }
 
-.bar.pengeluaran {
+.pengeluaran {
     background: #c62828;
 }
 
@@ -127,8 +119,6 @@ header p {
     width: 120px;
     font-size: 13px;
 }
-
-/* TABEL */
 
 table {
     width: 100%;
@@ -147,17 +137,7 @@ th {
     color: #5145cd;
 }
 
-.label-masuk,
-.label-pemasukan {
-    color: #168447;
-}
-
-.label-keluar,
-.label-pengeluaran {
-    color: #c62828;
-}
-
-.kosong,
+.data-kosong,
 footer {
     text-align: center;
     color: #888;
@@ -167,14 +147,23 @@ footer {
     padding: 15px;
 }
 
-/* HALAMAN TRANSAKSI */
+/* Halaman transaksi */
 
-.halaman-transaksi h2 {
+.halaman-transaksi h2,
+.halaman-transaksi h3 {
+    margin-bottom: 15px;
+}
+
+.navigasi-transaksi {
     margin-bottom: 20px;
 }
 
-.halaman-transaksi h3 {
-    margin-bottom: 15px;
+.navigasi-transaksi a,
+.tombol-batal {
+    display: inline-block;
+    margin-bottom: 10px;
+    color: #5145cd;
+    text-decoration: none;
 }
 
 .form-transaksi {
@@ -189,15 +178,17 @@ footer {
 }
 
 .form-transaksi input,
-.form-transaksi select {
+.form-transaksi select,
+.pencarian-transaksi input,
+.pencarian-transaksi select {
     padding: 10px;
     border: 1px solid #ddd;
     border-radius: 4px;
-    width: 100%;
 }
 
 .form-transaksi button,
-.tombol-simpan {
+.tombol-simpan,
+.pencarian-transaksi button {
     background: #5145cd;
     color: white;
     border: none;
@@ -206,57 +197,92 @@ footer {
     cursor: pointer;
 }
 
-/* TOMBOL */
-
-.tombol-edit {
-    display: inline-block;
-    background: #5145cd;
-    color: white !important;
-    padding: 7px 10px;
-    border-radius: 4px;
-    text-decoration: none !important;
-    font-size: 13px;
+.pencarian-transaksi {
+    margin: 15px 0 20px;
+    padding: 15px;
+    background: white;
+    border-radius: 6px;
 }
 
-.form-hapus {
-    display: inline;
+.pencarian-transaksi form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
 }
 
-.tombol-hapus {
-    background: #c62828;
-    color: white;
-    padding: 7px 10px;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 13px;
+.pencarian-transaksi input {
+    flex: 1;
+    min-width: 180px;
+}
+
+.pencarian-transaksi a {
+    color: #5145cd;
+    text-decoration: none;
 }
 
 .aksi {
     white-space: nowrap;
 }
 
-.tombol-batal {
-    color: #555;
+.tombol-edit,
+.tombol-hapus {
+    display: inline-block;
+    padding: 7px 10px;
+    border: none;
+    border-radius: 4px;
+    color: white;
     text-decoration: none;
-    margin-left: 8px;
+    cursor: pointer;
+    font-size: 13px;
 }
 
-.data-kosong {
-    text-align: center;
-    color: #888;
+.tombol-edit {
+    background: #5145cd;
 }
 
-/* LAYAR KECIL */
+.tombol-hapus {
+    background: #c62828;
+}
+
+.form-hapus {
+    display: inline;
+}
+
+.pesan-error,
+.pesan-success {
+    padding: 12px;
+    margin-bottom: 15px;
+    border-radius: 5px;
+}
+
+.pesan-error {
+    background: #ffe5e5;
+    color: #c62828;
+    border: 1px solid #f5b5b5;
+}
+
+.pesan-success {
+    background: #e5f5e9;
+    color: #237a3b;
+    border: 1px solid #b5dfbf;
+}
+
+/* Tampilan layar kecil */
 
 @media (max-width: 650px) {
+    .container,
+    .halaman-transaksi {
+        width: 95%;
+    }
+
     .ringkasan {
         flex-direction: column;
     }
 
-    .container,
-    .halaman-transaksi {
-        width: 95%;
+    header {
+        gap: 15px;
+        flex-wrap: wrap;
     }
 
     .halaman-transaksi {
@@ -266,103 +292,4 @@ footer {
     .halaman-transaksi table {
         min-width: 650px;
     }
-}
-
-.navigasi-transaksi a {
-    display: inline-block;
-    margin-bottom: 10px;
-    color: #5145cd;
-    text-decoration: none;
-}
-
-.navigasi-transaksi a:hover {
-    text-decoration: underline;
-}
-
-
-/* Navigasi halaman transaksi */
-.navigasi-transaksi {
-    margin-bottom: 20px;
-}
-
-.navigasi-transaksi a {
-    display: inline-block;
-    margin-bottom: 10px;
-    color: #5145cd;
-    text-decoration: none;
-}
-
-.navigasi-transaksi a:hover {
-    text-decoration: underline;
-}
-
-/* Form pencarian dan pengurutan */
-.pencarian-transaksi {
-    margin-bottom: 20px;
-    padding: 15px;
-    background-color: white;
-    border-radius: 8px;
-}
-
-.pencarian-transaksi form {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
-}
-
-.pencarian-transaksi input,
-.pencarian-transaksi select {
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    font-size: 14px;
-}
-
-.pencarian-transaksi input {
-    flex: 1;
-    min-width: 180px;
-}
-
-.pencarian-transaksi button {
-    padding: 10px 15px;
-    background-color: #5145cd;
-    color: white;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-}
-
-.pencarian-transaksi button:hover {
-    background-color: #4035ad;
-}
-
-.pencarian-transaksi a {
-    color: #5145cd;
-    text-decoration: none;
-    padding: 8px;
-}
-
-.pencarian-transaksi a:hover {
-    text-decoration: underline;
-}
-
-
-/* Pesan notifikasi */
-.pesan-error {
-    padding: 12px;
-    margin-bottom: 15px;
-    background-color: #ffe5e5;
-    color: #c62828;
-    border: 1px solid #f5b5b5;
-    border-radius: 5px;
-}
-
-.pesan-success {
-    padding: 12px;
-    margin-bottom: 15px;
-    background-color: #e5f5e9;
-    color: #237a3b;
-    border: 1px solid #b5dfbf;
-    border-radius: 5px;
 }

@@ -1,6 +1,5 @@
-
 from flask import Flask, render_template, request, redirect, url_for, flash
-from models import Transaksi, ManajemenTransaksi
+from models import Transaksi, ManajemenTransaksi, validasi_jumlah
 from storage import baca_transaksi, tambah_transaksi, simpan_semua
 from algoritma import linear_search, bubble_sort
 
@@ -119,9 +118,7 @@ def tambah():
             flash("Jumlah harus berupa angka!", "error")
             return redirect(url_for("halaman_transaksi"))
 
-        if jumlah <= 0:
-            flash("Jumlah harus lebih dari nol!", "error")
-            return redirect(url_for("halaman_transaksi"))
+        validasi_jumlah(jumlah)
 
         manajemen = ManajemenTransaksi(transaksi)
         saldo = manajemen.hitung_saldo()
@@ -184,12 +181,9 @@ def edit_transaksi(id_transaksi):
 
                 try:
                     jumlah = int(request.form.get("jumlah", ""))
-                except ValueError:
-                    flash("Jumlah harus berupa angka!", "error")
-                    return redirect(url_for("edit_transaksi", id_transaksi=id_transaksi))
-
-                if jumlah <= 0:
-                    flash("Jumlah harus lebih dari nol!", "error")
+                    validasi_jumlah(jumlah)
+                except ValueError as error:
+                    flash(str(error), "error")
                     return redirect(url_for("edit_transaksi", id_transaksi=id_transaksi))
 
                 transaksi_lain = [

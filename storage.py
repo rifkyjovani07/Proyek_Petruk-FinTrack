@@ -1,4 +1,3 @@
-
 import csv
 import os
 
@@ -29,10 +28,11 @@ def siapkan_file():
 def baca_transaksi():
     """Membaca seluruh transaksi dari CSV."""
 
-    siapkan_file()
     transaksi = []
 
     try:
+        siapkan_file()
+
         with open(LOKASI_FILE, "r", newline="", encoding="utf-8-sig") as file:
             pembaca = csv.DictReader(file)
 
@@ -57,6 +57,9 @@ def baca_transaksi():
 
                 transaksi.append(baris)
 
+    except FileNotFoundError as error:
+        raise FileNotFoundError("File transaksi tidak ditemukan.") from error
+
     except OSError as error:
         raise OSError("File transaksi gagal dibaca.") from error
 
@@ -75,13 +78,16 @@ def tambah_transaksi(data):
 def simpan_semua(transaksi):
     """Menyimpan ulang seluruh transaksi ke CSV."""
 
-    siapkan_file()
-
     try:
+        siapkan_file()
+
         with open(LOKASI_FILE, "w", newline="", encoding="utf-8") as file:
             penulis = csv.DictWriter(file, fieldnames=KOLOM)
             penulis.writeheader()
             penulis.writerows(transaksi)
+
+    except FileNotFoundError as error:
+        raise FileNotFoundError("Lokasi file transaksi tidak ditemukan.") from error
 
     except OSError as error:
         raise OSError("File transaksi gagal disimpan.") from error

@@ -1,138 +1,104 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>FinTrack - Dashboard</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
 
-    <div class="container">
+<div class="container">
 
-        <header>
-            <div>
-                <h1>FinTrack</h1>
-                <p>Kelola keuanganmu dengan lebih mudah.</p>
+    <header>
+        <div>
+            <h1>FinTrack</h1>
+            <p>Kelola keuanganmu dengan lebih mudah.</p>
+        </div>
+        <a href="{{ url_for('halaman_transaksi') }}" class="label-dashboard">
+            Kelola Transaksi
+        </a>
+    </header>
+
+    <main>
+        <h2>Ringkasan Keuangan</h2>
+
+        <section class="ringkasan">
+            <div class="kartu">
+                <p>Total Pemasukan</p>
+                <h2 class="warna-masuk">Rp {{ "{:,.0f}".format(total_pemasukan) }}</h2>
             </div>
 
-            <a href="{{ url_for('halaman_transaksi') }}" class="label-dashboard">
-                Kelola Transaksi
-            </a>
-        </header>
+            <div class="kartu">
+                <p>Total Pengeluaran</p>
+                <h2 class="warna-keluar">Rp {{ "{:,.0f}".format(total_pengeluaran) }}</h2>
+            </div>
 
-        <main>
+            <div class="kartu">
+                <p>Saldo Saat Ini</p>
+                <h2 class="warna-saldo">Rp {{ "{:,.0f}".format(saldo) }}</h2>
+            </div>
+        </section>
 
-            <h2 class="judul">Ringkasan Keuangan</h2>
+        <section class="bagian">
+            <h2>Perbandingan Keuangan</h2>
 
-            <section class="ringkasan">
-
-                <div class="kartu kartu-pemasukan">
-                    <p>Total Pemasukan</p>
-                    <h2>Rp {{ "{:,.0f}".format(total_pemasukan) }}</h2>
+            {% for nama, nilai, lebar, warna in [
+                ("Pemasukan", total_pemasukan, lebar_pemasukan, "pemasukan"),
+                ("Pengeluaran", total_pengeluaran, lebar_pengeluaran, "pengeluaran")
+            ] %}
+            <div class="baris-grafik">
+                <span>{{ nama }}</span>
+                <div class="area-bar">
+                    <div class="bar {{ warna }}" style="width: {{ lebar }}%"></div>
                 </div>
+                <strong>Rp {{ "{:,.0f}".format(nilai) }}</strong>
+            </div>
+            {% endfor %}
+        </section>
 
-                <div class="kartu kartu-pengeluaran">
-                    <p>Total Pengeluaran</p>
-                    <h2>Rp {{ "{:,.0f}".format(total_pengeluaran) }}</h2>
-                </div>
+        <section class="bagian">
+            <h2>Transaksi Terbaru</h2>
+            <p class="jumlah-transaksi">{{ transaksi|length }} transaksi ditampilkan</p>
 
-                <div class="kartu kartu-saldo">
-                    <p>Saldo Saat Ini</p>
-                    <h2>Rp {{ "{:,.0f}".format(saldo) }}</h2>
-                </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Keterangan</th>
+                        <th>Kategori</th>
+                        <th>Jenis</th>
+                        <th>Jumlah</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in transaksi %}
+                    <tr>
+                        <td>{{ item.tanggal }}</td>
+                        <td>{{ item.keterangan }}</td>
+                        <td>{{ item.kategori }}</td>
+                        <td>
+                            <span class="{{ 'label-masuk' if item.jenis == 'Pemasukan' else 'label-keluar' }}">
+                                {{ item.jenis }}
+                            </span>
+                        </td>
+                        <td>Rp {{ "{:,.0f}".format(item.jumlah) }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="data-kosong">Belum ada transaksi.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    </main>
 
-            </section>
+    <footer>
+        FinTrack &copy; 2026 - Aplikasi Pengelolaan Keuangan Pribadi
+    </footer>
 
-            <section class="bagian-grafik">
-
-                <h2>Perbandingan Keuangan</h2>
-
-                <div class="grafik">
-
-                    <div class="baris-grafik">
-                        <span>Pemasukan</span>
-
-                        <div class="area-bar">
-                            <div class="bar pemasukan"
-                                 style="width: {{ lebar_pemasukan }}%">
-                            </div>
-                        </div>
-
-                        <strong>Rp {{ "{:,.0f}".format(total_pemasukan) }}</strong>
-                    </div>
-
-                    <div class="baris-grafik">
-                        <span>Pengeluaran</span>
-
-                        <div class="area-bar">
-                            <div class="bar pengeluaran"
-                                 style="width: {{ lebar_pengeluaran }}%">
-                            </div>
-                        </div>
-
-                        <strong>Rp {{ "{:,.0f}".format(total_pengeluaran) }}</strong>
-                    </div>
-
-                </div>
-
-            </section>
-
-            <section class="bagian-transaksi">
-
-                <h2>Transaksi Terbaru</h2>
-
-                <p class="jumlah-transaksi">
-                    {{ transaksi|length }} transaksi ditampilkan
-                </p>
-
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Tanggal</th>
-                            <th>Keterangan</th>
-                            <th>Kategori</th>
-                            <th>Jenis</th>
-                            <th>Jumlah</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {% for item in transaksi %}
-                        <tr>
-                            <td>{{ item.tanggal }}</td>
-                            <td>{{ item.keterangan }}</td>
-                            <td>{{ item.kategori }}</td>
-
-                            <td>
-                                {% if item.jenis == "Pemasukan" %}
-                                    <span class="label-masuk">Pemasukan</span>
-                                {% else %}
-                                    <span class="label-keluar">Pengeluaran</span>
-                                {% endif %}
-                            </td>
-
-                            <td>Rp {{ "{:,.0f}".format(item.jumlah) }}</td>
-                        </tr>
-                        {% else %}
-                        <tr>
-                            <td colspan="5" class="kosong">
-                                Belum ada transaksi.
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-
-            </section>
-
-        </main>
-
-        <footer>
-            FinTrack &copy; 2026 - Aplikasi Pengelolaan Keuangan Pribadi
-        </footer>
-
-    </div>
+</div>
 
 </body>
 </html>
