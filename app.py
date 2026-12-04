@@ -1,5 +1,7 @@
+# Flask: framework web untuk routing, template HTML, dan form
 from flask import Flask, render_template, request, redirect, url_for, flash
-from models import Transaksi, ManajemenTransaksi, validasi_jumlah
+from models import Transaksi, ManajemenTransaksi
+from validasi import validasi_jumlah
 from storage import baca_transaksi, tambah_transaksi, simpan_semua
 from algoritma import linear_search, bubble_sort
 

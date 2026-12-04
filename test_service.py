@@ -1,7 +1,8 @@
-import unittest
+import unittest # library bawaan Python untuk unit testing
 
 from algoritma import linear_search, bubble_sort
 from models import Transaksi, ManajemenTransaksi
+from validasi import validasi_jumlah
 
 
 class TestFinTrack(unittest.TestCase):
@@ -81,6 +82,29 @@ class TestFinTrack(unittest.TestCase):
 
         self.assertEqual(manajemen.hitung_saldo(), 60000)
 
+    def test_validasi_jumlah_nol(self):
+        with self.assertRaises(ValueError):
+            validasi_jumlah(0)
+
+    def test_validasi_jumlah_negatif(self):
+        with self.assertRaises(ValueError):
+            validasi_jumlah(-5000)
+
+    def test_validasi_jumlah_valid(self):
+        validasi_jumlah(1000)  # tidak boleh melempar error
+
+    def test_bubble_sort_tidak_mengubah_data_asli(self):
+        urutan_awal = [item["id"] for item in self.data]
+        bubble_sort(self.data, "jumlah", arah="turun")
+        self.assertEqual([item["id"] for item in self.data], urutan_awal)
+
+    def test_bubble_sort_kolom_teks(self):
+        hasil = bubble_sort(self.data, "keterangan", arah="naik")
+        self.assertEqual(
+            [item["keterangan"] for item in hasil],
+            ["Beli Buku", "Beli Makan", "Uang Saku"]
+        )
+        
 
 if __name__ == "__main__":
     unittest.main()

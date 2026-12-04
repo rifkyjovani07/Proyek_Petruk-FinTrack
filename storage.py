@@ -1,5 +1,5 @@
-import csv
-import os
+import csv # library bawaan Python: membaca/menulis file CSV (DictReader, DictWriter)
+import os # library bawaan Python: mengelola path file dan folder
 
 FOLDER_PROYEK = os.path.dirname(os.path.abspath(__file__))
 LOKASI_FILE = os.path.join(FOLDER_PROYEK, "data", "transaksi.csv")
