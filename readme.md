@@ -1,7 +1,7 @@
 # FinTrack
 
 Aplikasi web sederhana untuk mencatat dan mengelola keuangan pribadi (pemasukan dan pengeluaran).
-Dibuat sebagai proyek UAS mata kuliah **Pemrograman Terstruktur** (SIF625204) menggunakan Python dan Flask.
+Dibuat sebagai proyek UAS mata kuliah **Pemrograman Terstruktur** menggunakan Python dan Flask.
 
 ## Fitur
 
