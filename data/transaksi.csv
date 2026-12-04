@@ -1,9 +1,6 @@
 id,tanggal,keterangan,kategori,jenis,jumlah
 1,2026-12-02,Uang dari orang tua,Uang masuk,Pemasukan,200000
 2,2026-12-03,beli kopi,minuman,Pengeluaran,30000
-id,tanggal,keterangan,kategori,jenis,jumlah
-1,2026-12-02,Uang dari orang tua,Uang masuk,Pemasukan,200000
-2,2026-12-03,beli kopi,minuman,Pengeluaran,30000
 3,2026-11-28,Uang saku dari orang tua,Uang masuk,Pemasukan,150000
 4,2026-11-29,Makan siang warteg,Makanan,Pengeluaran,18000
 5,2026-11-30,Beli buku catatan,Pendidikan,Pengeluaran,25000
