@@ -51,7 +51,7 @@ File `data/transaksi.csv` memiliki kolom berikut:
 3. Jalankan aplikasi:
 
    ```
-   python app.py
+   python app.py atau py app.py
    ```
 
 4. Buka browser dan akses `http://127.0.0.1:5000`.
